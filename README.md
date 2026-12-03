@@ -26,6 +26,12 @@
 - **Paper**: [AEON: Adaptive Embedding Optimized Noise for Robust Watermarking in Diffusion Models](https://openaccess.thecvf.com/content/WACV2026/html/Muneer_AEON_Adaptive_Embedding_Optimized_Noise_for_Robust_Watermarking_in_Diffusion_WACV_2026_paper.html)
 - **Conference**: WACV 2026
 
+
+### **StaR**
+- **Paper**: [Stability-Weighted Direction Regularization Disentangles Generator Shortcuts from Detection Signal](https://neurips.cc/virtual/2026/loc/sydney/poster/155837)
+- **Conference**: NeurIPS 2026
+- **Code**: [StaR/](StaR/)
+
 ## Table of Contents
 - [Highlights](#highlights)
 - [Repository Structure](#repository-structure)
