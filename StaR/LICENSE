@@ -1,0 +1,19 @@
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+
+Copyright (c) 2026 Korea AI Safety Institute, Electronics and Telecommunications Research Institute
+
+The contents of this folder (the StaR training and evaluation code and its
+documentation) are licensed under the Creative Commons Attribution-NonCommercial 4.0
+International License. You may share and adapt it for non-commercial
+purposes, with attribution. Commercial use requires a separate license from
+the authors' institution.
+
+To view a copy of this license, visit
+https://creativecommons.org/licenses/by-nc/4.0/ or send a letter to
+Creative Commons, PO Box 1866, Mountain View, CA 94042, USA. The full legal
+code is at https://creativecommons.org/licenses/by-nc/4.0/legalcode.
+
+The two files in star/third_party/ are adapted from Apache-2.0 code and
+remain under the Apache License, Version 2.0 (star/third_party/LICENSE-APACHE-2.0).
+Other third-party components listed in THIRD_PARTY.md remain under their
+own licenses.
