@@ -2,7 +2,7 @@
 
 Code for "Stability-Weighted Direction Regularization Disentangles Generator
 Shortcuts from Detection Signal" (NeurIPS 2026),
-https://openreview.net/forum?id=2VpqRkpXM9
+https://neurips.cc/virtual/2026/loc/sydney/poster/155837
 
 StaR scores generator-discriminative LDA directions by
 leave-one-generator-out stability and penalizes the classifier along the
