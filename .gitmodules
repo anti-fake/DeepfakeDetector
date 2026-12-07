@@ -4,3 +4,6 @@
 [submodule "MAYA"]
 	path = MAYA
 	url = https://github.com/rama0126/MAYA-Multi-Attack-Yielding-Augmentation-for-Unified-Face-Attack-Detection.git
+[submodule "MSFD"]
+	path = MSFD
+	url = https://github.com/rama0126/MSFD.git
