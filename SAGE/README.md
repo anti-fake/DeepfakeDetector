@@ -68,3 +68,7 @@ python train.py --config configs/local.yaml
 ```
 
 The default run uses AdamW with a learning rate of `1e-4`, weight decay of `0.01`, and a batch size of `256`. It trains for 50 epochs with 5 warmup epochs followed by cosine decay. For a small dataset, set `training.batch_size` to a value that fits in memory and yields at least one full training batch. The loader drops the last incomplete training batch.
+
+## What the model learns
+
+The frozen CLIP encoders process the current batch of images and caption tokens. SAGE subtracts the paired caption embedding from the image embedding in one branch and a randomly initialized, learnable global anchor in the other. Both branches share a projection MLP and a SoftTriple classifier with two centers per class by default.
