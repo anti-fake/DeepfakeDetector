@@ -55,3 +55,12 @@ class SoftTripleHead(nn.Module):
         sim_class = (attn * sim_reshaped).sum(dim=-1)
 
         return sim_class * self.scale
+
+    def forward_with_margin(self, features: torch.Tensor,
+                            labels: torch.Tensor) -> torch.Tensor:
+        sim_class = self.forward(features) / self.scale
+
+        one_hot = F.one_hot(labels, self.num_classes).float()
+        sim_class = sim_class - one_hot * self.margin
+
+        return sim_class * self.scale
