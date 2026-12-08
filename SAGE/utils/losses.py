@@ -49,3 +49,17 @@ def hsic_loss(z: torch.Tensor, s: torch.Tensor,
 def image_consistency_loss(z_paired: torch.Tensor,
                            z_proxy: torch.Tensor) -> torch.Tensor:
     return (z_paired - z_proxy).pow(2).sum(dim=-1).mean()
+
+
+def delta_consistency_loss(z_paired: torch.Tensor, z_proxy: torch.Tensor,
+                           labels: torch.Tensor) -> torch.Tensor:
+    real_mask = (labels == 0)
+    fake_mask = (labels == 1)
+
+    if real_mask.sum() == 0 or fake_mask.sum() == 0:
+        return torch.tensor(0.0, device=z_paired.device)
+
+    delta_paired = z_paired[fake_mask].mean(0) - z_paired[real_mask].mean(0)
+    delta_proxy = z_proxy[fake_mask].mean(0) - z_proxy[real_mask].mean(0)
+
+    return (delta_paired - delta_proxy).pow(2).sum()
