@@ -66,3 +66,5 @@ To use a separate configuration, copy the default YAML, edit the copy, and selec
 cp configs/default.yaml configs/local.yaml
 python train.py --config configs/local.yaml
 ```
+
+The default run uses AdamW with a learning rate of `1e-4`, weight decay of `0.01`, and a batch size of `256`. It trains for 50 epochs with 5 warmup epochs followed by cosine decay. For a small dataset, set `training.batch_size` to a value that fits in memory and yields at least one full training batch. The loader drops the last incomplete training batch.
