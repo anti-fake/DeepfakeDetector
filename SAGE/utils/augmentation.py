@@ -13,3 +13,20 @@ def gaussian_blur(img: Image.Image, sigma_range=(0.0, 3.0)) -> Image.Image:
     for c in range(arr.shape[2]):
         gaussian_filter(arr[:, :, c], output=arr[:, :, c], sigma=sigma)
     return Image.fromarray(arr)
+
+
+def jpeg_compress(img: Image.Image, quality_range=(30, 100), method="pil") -> Image.Image:
+    quality = random.randint(*quality_range)
+    arr = np.array(img)
+    if method == "cv2":
+        bgr = arr[:, :, ::-1]
+        _, enc = cv2.imencode(".jpg", bgr, [int(cv2.IMWRITE_JPEG_QUALITY), quality])
+        dec = cv2.imdecode(enc, 1)
+        arr = dec[:, :, ::-1]
+    else:
+        buf = BytesIO()
+        img.save(buf, format="jpeg", quality=quality)
+        img = Image.open(buf)
+        arr = np.array(img)
+        buf.close()
+    return Image.fromarray(arr)
