@@ -130,6 +130,20 @@ class ValidationImageDataset(Dataset):
                 raise ValueError(f"No validation images found in {directory}")
             self.samples.extend((path, label) for path in files)
 
+    def check_training_overlap(self, training_samples):
+        validation_by_size = {}
+        for path, _ in self.samples:
+            group = validation_by_size.setdefault(path.stat().st_size, {})
+            group[file_digest(path)] = path
+
+        for sample in training_samples:
+            path = Path(sample["image_path"])
+            candidates = validation_by_size.get(path.stat().st_size)
+            if candidates:
+                match = candidates.get(file_digest(path))
+                if match is not None:
+                    raise ValueError(f"Training and validation contain the same file content: {path} and {match}")
+
     def __len__(self):
         return len(self.samples)
 
@@ -138,3 +152,11 @@ class ValidationImageDataset(Dataset):
         with Image.open(path) as image:
             tensor = self.preprocess(image.convert("RGB"))
         return {"image": tensor, "label": label}
+
+
+def file_digest(path: Path) -> bytes:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.digest()
