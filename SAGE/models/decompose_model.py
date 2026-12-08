@@ -169,3 +169,44 @@ class DecomposeModel(nn.Module):
             "logits": logits,
             "projected": projected,
         }
+
+    def forward(
+        self,
+        images: torch.Tensor,
+        text_tokens: Optional[torch.Tensor] = None,
+        n_captions: Optional[List[int]] = None,
+        labels: Optional[torch.Tensor] = None,
+    ) -> dict:
+        image_feat = self.encode_image(images)
+        if text_tokens is None:
+            if self.training:
+                raise ValueError("Training requires images and their tokenized captions.")
+            return self.forward_proxy(image_feat, labels)
+
+        if n_captions is None or len(n_captions) != len(images) or any(n < 1 for n in n_captions):
+            raise ValueError("Supply one positive caption count per image.")
+        caption_features = self.encode_text(text_tokens)
+        text_feat = torch.stack([
+            F.normalize(group.mean(dim=0), dim=-1)
+            for group in caption_features.split(n_captions)
+        ])
+        z_paired = self._project(image_feat, text_feat)
+        z_proxy = self._project(
+            image_feat,
+            F.normalize(self.text_proxy.unsqueeze(0), dim=-1).expand(image_feat.shape[0], -1)
+        )
+
+        if labels is not None:
+            logits_paired = self.head.forward_with_margin(z_paired, labels)
+            logits_proxy = self.head.forward_with_margin(z_proxy, labels)
+        else:
+            logits_paired = self.head(z_paired)
+            logits_proxy = self.head(z_proxy)
+
+        return {
+            "logits_paired": logits_paired,
+            "logits_proxy": logits_proxy,
+            "z_paired": z_paired,
+            "z_proxy": z_proxy,
+            "text_feat": text_feat,
+        }
