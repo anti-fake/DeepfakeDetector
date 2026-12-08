@@ -62,3 +62,25 @@ def get_lr_scheduler(optimizer, warmup_epochs: int, total_epochs: int, steps_per
         return 0.5 * (1.0 + np.cos(np.pi * progress))
 
     return torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
+
+
+def collate_training_batch(batch):
+    images = torch.stack([b["image"] for b in batch])
+    labels = torch.tensor([b["label"] for b in batch], dtype=torch.long)
+    n_captions = [b["n_captions"] for b in batch]
+
+    all_tokens = []
+    for b in batch:
+        tokens = b["text_tokens"]
+        if tokens.dim() == 1:
+            tokens = tokens.unsqueeze(0)
+        all_tokens.append(tokens)
+
+    flat_tokens = torch.cat(all_tokens, dim=0)
+
+    return {
+        "images": images,
+        "text_tokens": flat_tokens,
+        "labels": labels,
+        "n_captions": n_captions,
+    }
