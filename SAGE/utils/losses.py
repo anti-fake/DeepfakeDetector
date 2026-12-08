@@ -24,3 +24,23 @@ def _center_kernel(K: torch.Tensor) -> torch.Tensor:
     col_mean = K.mean(dim=0, keepdim=True)
     total_mean = K.mean()
     return K - row_mean - col_mean + total_mean
+
+
+def hsic_loss(z: torch.Tensor, s: torch.Tensor,
+              sigma_z: float = None, sigma_s: float = None,
+              kernel: str = "rbf") -> torch.Tensor:
+    n = z.shape[0]
+    if n < 4:
+        return torch.tensor(0.0, device=z.device)
+
+    if kernel == "linear":
+        z_c = z - z.mean(dim=0, keepdim=True)
+        s_c = s - s.mean(dim=0, keepdim=True)
+        cross_cov = z_c.t() @ s_c
+        return (cross_cov ** 2).sum() / n
+    else:
+        K_z = _rbf_kernel(z, sigma_z)
+        K_s = _rbf_kernel(s, sigma_s)
+        CK_z = _center_kernel(K_z)
+        CK_s = _center_kernel(K_s)
+        return (CK_z * CK_s).sum() / n
