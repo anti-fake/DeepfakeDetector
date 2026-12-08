@@ -76,3 +76,16 @@ The frozen CLIP encoders process the current batch of images and caption tokens.
 Cross-entropy trains both branches to detect generated images. Two consistency terms align their per-image embeddings and their real-to-generated class-mean differences. A linear HSIC term penalizes dependence between the anchor-branch representation and the paired caption embedding. Validation uses only the anchor branch and scores each image by its softmax probability for class `1`.
 
 **Normalization in this release.** The paper describes L2 normalization of the residual before projection and of the embedding after projection. In this implementation, the image and caption or anchor vectors are L2-normalized before subtraction. The shared MLP receives the resulting residual directly, and its output is L2-normalized. [Model implementation](models/decompose_model.py) · [Training losses](utils/losses.py)
+
+## Checkpoints and logs
+
+Each run creates a new subdirectory under `paths.output_dir`. Validation runs after every epoch. When validation ROC AUC improves, the trainer saves both a full and a lightweight checkpoint for that epoch.
+
+| File | Contents |
+| --- | --- |
+| `best_model_ep<N>.pt` | Full model weights, optimizer state, configuration, and validation metrics at the improved epoch |
+| `best_model_light_ep<N>.pt` | SAGE weights and buffers, configuration, and validation metrics. Use the matching pretrained CLIP backbone when loading this checkpoint. |
+| `final_model.pt` | Full model weights and configuration from the last epoch |
+| `config.yaml` | Configuration used for the run |
+| `history.json` | Per-epoch training and validation losses and metrics |
+| `train.log` | Training progress, validation scores, and checkpoint events |
