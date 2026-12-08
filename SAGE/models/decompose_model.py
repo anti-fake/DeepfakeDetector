@@ -64,3 +64,82 @@ class SoftTripleHead(nn.Module):
         sim_class = sim_class - one_hot * self.margin
 
         return sim_class * self.scale
+
+
+class DecomposeModel(nn.Module):
+
+    def __init__(
+        self,
+        clip_model_name: str = "ViT-L-14",
+        clip_pretrained: str = "openai",
+        feature_dim: int = 768,
+        bottleneck_dim: int = 256,
+        mlp_hidden_dims: Optional[List[int]] = None,
+        dropout: float = 0.1,
+        num_classes: int = 2,
+        K: int = 2,
+        softtriple_scale: float = 20.0,
+        softtriple_margin: float = 0.1,
+        softtriple_gamma: float = 0.1,
+        real_prompts: Optional[List[str]] = None,
+        fake_prompts: Optional[List[str]] = None,
+    ):
+        super().__init__()
+        self.feature_dim = feature_dim
+        self.bottleneck_dim = bottleneck_dim
+
+        self.text_proxy = nn.Parameter(torch.randn(feature_dim))
+
+        self.clip_model, _, self.preprocess = open_clip.create_model_and_transforms(
+            clip_model_name, pretrained=clip_pretrained
+        )
+        self.tokenizer = open_clip.get_tokenizer(clip_model_name)
+        self.clip_model.eval()
+        for p in self.clip_model.parameters():
+            p.requires_grad = False
+
+        if mlp_hidden_dims is None:
+            mlp_hidden_dims = [512]
+        self.projection_mlp = ProjectionMLP(
+            feature_dim, mlp_hidden_dims, bottleneck_dim, dropout
+        )
+
+        self.head = SoftTripleHead(
+            dim=bottleneck_dim,
+            num_classes=num_classes,
+            K=K,
+            scale=softtriple_scale,
+            margin=softtriple_margin,
+            gamma=softtriple_gamma,
+        )
+
+        if real_prompts is None:
+            real_prompts = ["a real photograph"]
+        if fake_prompts is None:
+            fake_prompts = ["an AI-generated image"]
+        self._init_prompt_embeddings(real_prompts, fake_prompts)
+
+    @torch.no_grad()
+    def _init_prompt_embeddings(self, real_prompts: List[str], fake_prompts: List[str]):
+        real_emb = self._encode_prompt_ensemble(real_prompts)
+        fake_emb = self._encode_prompt_ensemble(fake_prompts)
+        self.register_buffer("real_prompt_emb", real_emb)
+        self.register_buffer("fake_prompt_emb", fake_emb)
+
+    @torch.no_grad()
+    def _encode_prompt_ensemble(self, prompts: List[str]) -> torch.Tensor:
+        tokens = self.tokenizer(prompts)
+        embeddings = self.clip_model.encode_text(tokens)
+        embeddings = F.normalize(embeddings, dim=-1)
+        mean_emb = embeddings.mean(dim=0)
+        return F.normalize(mean_emb, dim=-1)
+
+    @torch.no_grad()
+    def encode_image(self, images: torch.Tensor) -> torch.Tensor:
+        if images.ndim != 4:
+            raise ValueError("Expected an image batch with shape [batch, channels, height, width].")
+        return F.normalize(self.clip_model.encode_image(images), dim=-1)
+
+    @torch.no_grad()
+    def encode_text(self, text_tokens: torch.Tensor) -> torch.Tensor:
+        return F.normalize(self.clip_model.encode_text(text_tokens), dim=-1)
