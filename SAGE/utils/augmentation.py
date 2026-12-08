@@ -30,3 +30,20 @@ def jpeg_compress(img: Image.Image, quality_range=(30, 100), method="pil") -> Im
         arr = np.array(img)
         buf.close()
     return Image.fromarray(arr)
+
+
+def webp_compress(img: Image.Image, quality_range=(30, 100), method="pil") -> Image.Image:
+    quality = random.randint(*quality_range)
+    arr = np.array(img)
+    if method == "cv2":
+        bgr = arr[:, :, ::-1]
+        _, enc = cv2.imencode(".webp", bgr, [int(cv2.IMWRITE_WEBP_QUALITY), quality])
+        dec = cv2.imdecode(enc, 1)
+        arr = dec[:, :, ::-1]
+    else:
+        buf = BytesIO()
+        img.save(buf, format="webp", quality=quality)
+        img = Image.open(buf)
+        arr = np.array(img)
+        buf.close()
+    return Image.fromarray(arr)
