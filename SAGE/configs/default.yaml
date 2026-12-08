@@ -10,3 +10,12 @@ clip:
   model_name: "ViT-L-14"
   pretrained: "openai"
   feature_dim: 768
+
+model:
+  mlp_hidden_dims: [1024, 1024]
+  bottleneck_dim: 256
+  dropout: 0.1
+  K: 2
+  softtriple_scale: 20.0
+  softtriple_margin: 0.1
+  softtriple_gamma: 0.1
