@@ -63,3 +63,47 @@ def delta_consistency_loss(z_paired: torch.Tensor, z_proxy: torch.Tensor,
     delta_proxy = z_proxy[fake_mask].mean(0) - z_proxy[real_mask].mean(0)
 
     return (delta_paired - delta_proxy).pow(2).sum()
+
+
+class SoftTripleCombinedLoss(nn.Module):
+
+    def __init__(self, img_consistency_scale: float = 1.0,
+                 delta_consistency_scale: float = 0.5,
+                 hsic_scale: float = 0.0,
+                 hsic_kernel: str = "linear"):
+        super().__init__()
+        self.ce = nn.CrossEntropyLoss()
+        self.img_scale = img_consistency_scale
+        self.delta_scale = delta_consistency_scale
+        self.hsic_scale = hsic_scale
+        self.hsic_kernel = hsic_kernel
+
+    def forward(self, logits_paired: torch.Tensor, logits_proxy: torch.Tensor,
+                z_paired: torch.Tensor, z_proxy: torch.Tensor,
+                labels: torch.Tensor,
+                text_feat: torch.Tensor = None) -> dict:
+        loss_ce_paired = self.ce(logits_paired, labels)
+        loss_ce_proxy = self.ce(logits_proxy, labels)
+
+        loss_img = image_consistency_loss(z_paired, z_proxy)
+        loss_delta = delta_consistency_loss(z_paired, z_proxy, labels)
+
+        total = (loss_ce_paired + loss_ce_proxy
+                 + self.img_scale * loss_img
+                 + self.delta_scale * loss_delta)
+
+        loss_hsic_val = 0.0
+        if self.hsic_scale > 0 and text_feat is not None:
+            loss_hsic = hsic_loss(z_proxy, text_feat.detach(),
+                                  kernel=self.hsic_kernel)
+            total = total + self.hsic_scale * loss_hsic
+            loss_hsic_val = loss_hsic.item()
+
+        return {
+            "loss": total,
+            "ce_paired": loss_ce_paired.item(),
+            "ce_proxy": loss_ce_proxy.item(),
+            "img_consist": loss_img.item(),
+            "delta_consist": loss_delta.item(),
+            "hsic": loss_hsic_val,
+        }
