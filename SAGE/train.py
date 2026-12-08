@@ -408,3 +408,21 @@ def main():
                 "mode": LIGHTWEIGHT_CHECKPOINT_MODE,
             }, run_dir / f"best_model_light_ep{epoch}.pt")
             logger.info(f"  ** New best {val_metric_name}: {best_score:.4f} (saved)")
+
+    torch.save({
+        "epoch": cfg["training"]["epochs"],
+        "model_state_dict": model.state_dict(),
+        "config": cfg,
+        "mode": FULL_CHECKPOINT_MODE,
+    }, run_dir / "final_model.pt")
+
+    with open(run_dir / "history.json", "w") as f:
+        json.dump(history, f, indent=2)
+
+    logger.info(f"\n=== Training complete ===")
+    logger.info(f"  Best {val_metric_name}: {best_score:.4f}")
+    logger.info(f"  All outputs saved to: {run_dir}")
+
+
+if __name__ == "__main__":
+    main()
