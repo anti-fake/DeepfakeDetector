@@ -72,3 +72,5 @@ The default run uses AdamW with a learning rate of `1e-4`, weight decay of `0.01
 ## What the model learns
 
 The frozen CLIP encoders process the current batch of images and caption tokens. SAGE subtracts the paired caption embedding from the image embedding in one branch and a randomly initialized, learnable global anchor in the other. Both branches share a projection MLP and a SoftTriple classifier with two centers per class by default.
+
+Cross-entropy trains both branches to detect generated images. Two consistency terms align their per-image embeddings and their real-to-generated class-mean differences. A linear HSIC term penalizes dependence between the anchor-branch representation and the paired caption embedding. Validation uses only the anchor branch and scores each image by its softmax probability for class `1`.
