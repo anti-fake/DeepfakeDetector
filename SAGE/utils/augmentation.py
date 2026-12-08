@@ -65,3 +65,15 @@ def color_jitter(img: Image.Image,
 
 def random_grayscale(img: Image.Image) -> Image.Image:
     return img.convert("L").convert("RGB")
+
+
+def random_cutout(img: Image.Image, max_holes=1, max_h=48, max_w=48, fill=128) -> Image.Image:
+    arr = np.array(img)
+    h, w = arr.shape[:2]
+    for _ in range(max_holes):
+        ch = random.randint(1, max_h)
+        cw = random.randint(1, max_w)
+        y = random.randint(0, max(0, h - ch))
+        x = random.randint(0, max(0, w - cw))
+        arr[y:y + ch, x:x + cw] = fill
+    return Image.fromarray(arr)
