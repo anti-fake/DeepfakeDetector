@@ -49,3 +49,16 @@ def setup_logging(log_dir: Path):
     logger.addHandler(console_handler)
 
     return logger
+
+
+def get_lr_scheduler(optimizer, warmup_epochs: int, total_epochs: int, steps_per_epoch: int):
+    warmup_steps = warmup_epochs * steps_per_epoch
+    total_steps = total_epochs * steps_per_epoch
+
+    def lr_lambda(step):
+        if step < warmup_steps:
+            return step / max(1, warmup_steps)
+        progress = (step - warmup_steps) / max(1, total_steps - warmup_steps)
+        return 0.5 * (1.0 + np.cos(np.pi * progress))
+
+    return torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
