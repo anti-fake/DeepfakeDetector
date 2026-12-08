@@ -19,3 +19,12 @@ model:
   softtriple_scale: 20.0
   softtriple_margin: 0.1
   softtriple_gamma: 0.1
+
+training:
+  batch_size: 256
+  lr: 1.0e-4
+  weight_decay: 0.01
+  epochs: 50
+  warmup_epochs: 5
+  seed: 42
+  num_workers: 8
