@@ -90,3 +90,73 @@ def collate_validation_batch(batch):
     images = torch.stack([b["image"] for b in batch])
     labels = torch.tensor([b["label"] for b in batch], dtype=torch.long)
     return {"images": images, "labels": labels}
+
+
+def compute_2class_probs(logits: torch.Tensor) -> np.ndarray:
+    probs = F.softmax(logits, dim=-1)[:, 1]
+    return probs.detach().cpu().numpy()
+
+
+def train_one_epoch(model, dataloader, criterion, optimizer, scheduler, device, epoch=0, total_epochs=0):
+    model.train()
+    total_loss = 0.0
+    total_ce_paired, total_ce_proxy = 0.0, 0.0
+    total_img_consist, total_delta_consist = 0.0, 0.0
+    total_hsic = 0.0
+    all_labels, all_probs = [], []
+    step = 0
+
+    pbar = tqdm(dataloader, desc=f"Epoch {epoch}/{total_epochs} [Train]",
+                leave=True, dynamic_ncols=True)
+    for batch in pbar:
+        labels = batch["labels"].to(device)
+        outputs = model(
+            batch["images"].to(device),
+            text_tokens=batch["text_tokens"].to(device),
+            n_captions=batch["n_captions"],
+            labels=labels,
+        )
+
+        loss_dict = criterion(
+            outputs["logits_paired"], outputs["logits_proxy"],
+            outputs["z_paired"], outputs["z_proxy"],
+            labels,
+            text_feat=outputs["text_feat"],
+        )
+
+        optimizer.zero_grad()
+        loss_dict["loss"].backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        optimizer.step()
+        scheduler.step()
+
+        total_loss += loss_dict["loss"].item()
+        total_ce_paired += loss_dict["ce_paired"]
+        total_ce_proxy += loss_dict["ce_proxy"]
+        total_img_consist += loss_dict["img_consist"]
+        total_delta_consist += loss_dict["delta_consist"]
+        total_hsic += loss_dict["hsic"]
+
+        probs = compute_2class_probs(outputs["logits_proxy"])
+        all_probs.extend(probs)
+        all_labels.extend(labels.cpu().numpy())
+
+        step += 1
+        pbar.set_postfix(
+            loss=f"{total_loss/step:.4f}",
+            ce_p=f"{total_ce_paired/step:.4f}",
+            ce_x=f"{total_ce_proxy/step:.4f}",
+            hsic=f"{total_hsic/step:.4f}",
+            lr=f"{optimizer.param_groups[0]['lr']:.2e}",
+        )
+
+    metrics = compute_metrics(np.array(all_labels), np.array(all_probs))
+    avg_losses = {
+        "total": total_loss / step,
+        "ce_paired": total_ce_paired / step,
+        "ce_proxy": total_ce_proxy / step,
+        "img_consist": total_img_consist / step,
+        "delta_consist": total_delta_consist / step,
+        "hsic": total_hsic / step,
+    }
+    return avg_losses, metrics
