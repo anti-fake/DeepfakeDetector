@@ -44,3 +44,8 @@ def hsic_loss(z: torch.Tensor, s: torch.Tensor,
         CK_z = _center_kernel(K_z)
         CK_s = _center_kernel(K_s)
         return (CK_z * CK_s).sum() / n
+
+
+def image_consistency_loss(z_paired: torch.Tensor,
+                           z_proxy: torch.Tensor) -> torch.Tensor:
+    return (z_paired - z_proxy).pow(2).sum(dim=-1).mean()
