@@ -382,3 +382,29 @@ def main():
             "proxy_norm": proxy_norm,
         }
         history.append(epoch_record)
+
+        current_score = val_metrics[val_metric_name]
+        if current_score > best_score:
+            best_score = current_score
+            torch.save({
+                "epoch": epoch,
+                "model_state_dict": model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "val_metrics": val_metrics,
+                "val_metric_name": val_metric_name,
+                "config": cfg,
+                "mode": FULL_CHECKPOINT_MODE,
+            }, run_dir / f"best_model_ep{epoch}.pt")
+            trainable_state = {
+                k: v for k, v in model.state_dict().items()
+                if "clip_model" not in k
+            }
+            torch.save({
+                "epoch": epoch,
+                "model_state_dict": trainable_state,
+                "val_metrics": val_metrics,
+                "val_metric_name": val_metric_name,
+                "config": cfg,
+                "mode": LIGHTWEIGHT_CHECKPOINT_MODE,
+            }, run_dir / f"best_model_light_ep{epoch}.pt")
+            logger.info(f"  ** New best {val_metric_name}: {best_score:.4f} (saved)")
