@@ -160,3 +160,29 @@ def train_one_epoch(model, dataloader, criterion, optimizer, scheduler, device, 
         "hsic": total_hsic / step,
     }
     return avg_losses, metrics
+
+
+@torch.no_grad()
+def evaluate(model, dataloader, device):
+    model.eval()
+    all_labels, all_probs = [], []
+    total_loss = 0.0
+    ce_loss_fn = nn.CrossEntropyLoss()
+    step = 0
+
+    pbar = tqdm(dataloader, desc="[Val]", leave=True, dynamic_ncols=True)
+    for batch in pbar:
+        labels = batch["labels"].to(device)
+        outputs = model(batch["images"].to(device))
+        loss = ce_loss_fn(outputs["logits"], labels)
+        total_loss += loss.item()
+
+        probs = compute_2class_probs(outputs["logits"])
+        all_probs.extend(probs)
+        all_labels.extend(labels.cpu().numpy())
+        step += 1
+        pbar.set_postfix(loss=f"{total_loss/step:.4f}")
+
+    metrics = compute_metrics(np.array(all_labels), np.array(all_probs))
+    avg_loss = total_loss / max(step, 1)
+    return {"total": avg_loss}, metrics
