@@ -283,3 +283,40 @@ def main():
     else:
         train_aug = None
         logger.info("  Augmentation: disabled")
+
+    logger.info("=== Loading datasets ===")
+    train_dataset = AIGIImageDataset(
+        metadata_path=paths["metadata"],
+        real_dir=paths["real_dir"],
+        fake_dir=paths["fake_dir"],
+        preprocess=model.preprocess,
+        tokenizer=model.tokenizer,
+        split="train",
+        train_ratio=1.0,
+        val_ratio=0.0,
+        seed=cfg["training"]["seed"],
+        augmentation=train_aug,
+    )
+
+    val_dataset = ValidationImageDataset(
+        real_dir=paths["val_real_dir"],
+        fake_dir=paths["val_fake_dir"],
+        preprocess=model.preprocess,
+    )
+    val_dataset.check_training_overlap(train_dataset.samples)
+
+    bs = cfg["training"].get(LEGACY_BATCH_SIZE_KEY, cfg["training"]["batch_size"])
+    logger.info(f"  Batch size: {bs}")
+
+    train_loader = DataLoader(
+        train_dataset, batch_size=bs, shuffle=True,
+        num_workers=cfg["training"]["num_workers"],
+        pin_memory=True, drop_last=True, collate_fn=collate_training_batch,
+    )
+    val_loader = DataLoader(
+        val_dataset, batch_size=bs, shuffle=False,
+        num_workers=cfg["training"]["num_workers"],
+        pin_memory=True, collate_fn=collate_validation_batch,
+    )
+
+    logger.info(f"  Train: {len(train_dataset)}, Val: {len(val_dataset)}")
