@@ -47,3 +47,11 @@ def webp_compress(img: Image.Image, quality_range=(30, 100), method="pil") -> Im
         arr = np.array(img)
         buf.close()
     return Image.fromarray(arr)
+
+
+def gaussian_noise(img: Image.Image, var_range=(10.0, 50.0)) -> Image.Image:
+    arr = np.array(img, dtype=np.float32)
+    var = random.uniform(*var_range)
+    noise = np.random.normal(0, var ** 0.5, arr.shape)
+    arr = np.clip(arr + noise, 0, 255).astype(np.uint8)
+    return Image.fromarray(arr)
