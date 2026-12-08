@@ -28,3 +28,7 @@ training:
   warmup_epochs: 5
   seed: 42
   num_workers: 8
+  img_consistency_scale: 1.0
+  delta_consistency_scale: 0.5
+  hsic_scale: 0.1
+  hsic_kernel: "linear"
