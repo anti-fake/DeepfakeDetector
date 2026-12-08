@@ -143,3 +143,29 @@ class DecomposeModel(nn.Module):
     @torch.no_grad()
     def encode_text(self, text_tokens: torch.Tensor) -> torch.Tensor:
         return F.normalize(self.clip_model.encode_text(text_tokens), dim=-1)
+
+    def decompose(self, image_feat: torch.Tensor, text_feat: torch.Tensor) -> torch.Tensor:
+        return image_feat - text_feat
+
+    def _project(self, image_feat: torch.Tensor, text_feat: torch.Tensor) -> torch.Tensor:
+        decomposed = self.decompose(image_feat, text_feat)
+        projected = self.projection_mlp(decomposed)
+        return F.normalize(projected, dim=-1)
+
+    @torch.no_grad()
+    def forward_proxy(self, image_feat: torch.Tensor,
+                      labels: Optional[torch.Tensor] = None) -> dict:
+        text_feat = F.normalize(self.text_proxy.unsqueeze(0), dim=-1).expand(
+            image_feat.shape[0], -1
+        )
+        projected = self._project(image_feat, text_feat)
+
+        if labels is not None:
+            logits = self.head.forward_with_margin(projected, labels)
+        else:
+            logits = self.head(projected)
+
+        return {
+            "logits": logits,
+            "projected": projected,
+        }
