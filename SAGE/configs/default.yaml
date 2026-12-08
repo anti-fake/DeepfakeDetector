@@ -1,0 +1,7 @@
+paths:
+  metadata: "/path/to/dataset/train/metadata.json"
+  real_dir: "/path/to/dataset/train/real"
+  fake_dir: "/path/to/dataset/train/generated"
+  val_real_dir: "/path/to/dataset/val/real"
+  val_fake_dir: "/path/to/dataset/val/generated"
+  output_dir: "/path/to/training_runs"
