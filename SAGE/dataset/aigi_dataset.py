@@ -111,3 +111,30 @@ class AIGIImageDataset(Dataset):
             "label": sample["label"],
             "n_captions": len(caption),
         }
+
+
+class ValidationImageDataset(Dataset):
+    def __init__(self, real_dir: str, fake_dir: str, preprocess: Callable):
+        self.preprocess = preprocess
+        self.samples = []
+        real_dir, fake_dir = Path(real_dir).resolve(), Path(fake_dir).resolve()
+        if real_dir == fake_dir or real_dir in fake_dir.parents or fake_dir in real_dir.parents:
+            raise ValueError("Use separate validation folders for real and generated images.")
+
+        extensions = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
+        for directory, label in ((real_dir, 0), (fake_dir, 1)):
+            if not directory.is_dir():
+                raise FileNotFoundError(f"Validation folder does not exist: {directory}")
+            files = sorted(p for p in directory.rglob("*") if p.suffix.lower() in extensions and p.is_file())
+            if not files:
+                raise ValueError(f"No validation images found in {directory}")
+            self.samples.extend((path, label) for path in files)
+
+    def __len__(self):
+        return len(self.samples)
+
+    def __getitem__(self, idx):
+        path, label = self.samples[idx]
+        with Image.open(path) as image:
+            tensor = self.preprocess(image.convert("RGB"))
+        return {"image": tensor, "label": label}
