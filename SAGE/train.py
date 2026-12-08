@@ -208,3 +208,33 @@ def main():
         if name not in {"metadata", "output_dir"} and not path.is_dir():
             parser.error(f"Image directory does not exist: {path}")
         paths[name] = str(path)
+
+    output_dir = Path(paths["output_dir"])
+    output_dir.mkdir(parents=True, exist_ok=True)
+    run_prefix = time.strftime("softtriple_%Y%m%d_%H%M%S_")
+    run_dir = Path(tempfile.mkdtemp(prefix=run_prefix, dir=output_dir))
+
+    logger = setup_logging(run_dir)
+
+    with open(run_dir / "config.yaml", "w") as f:
+        yaml.dump(cfg, f, default_flow_style=False)
+
+    logger.info(f"Run name: {run_dir.name}")
+    logger.info(f"Run directory: {run_dir}")
+    logger.info(f"Variant: SoftTriple K={cfg['model'].get('K', 2)}")
+    logger.info(f"  bottleneck_dim={cfg['model'].get('bottleneck_dim', 256)}, "
+                f"mlp={cfg['model']['mlp_hidden_dims']}, dropout={cfg['model']['dropout']}")
+    logger.info(f"  lr={cfg['training']['lr']}, wd={cfg['training']['weight_decay']}, "
+                f"epochs={cfg['training']['epochs']}, warmup={cfg['training']['warmup_epochs']}")
+    logger.info(f"  softtriple: scale={cfg['model'].get('softtriple_scale', 20.0)}, "
+                f"margin={cfg['model'].get('softtriple_margin', 0.1)}, "
+                f"gamma={cfg['model'].get('softtriple_gamma', 0.1)}")
+    logger.info(f"  consistency: img={cfg['training'].get('img_consistency_scale', 1.0)}, "
+                f"delta={cfg['training'].get('delta_consistency_scale', 0.5)}, "
+                f"hsic={cfg['training'].get('hsic_scale', 0.0)} "
+                f"[kernel={cfg['training'].get('hsic_kernel', 'linear')}]")
+    logger.info("  text_proxy init: random")
+
+    set_seed(cfg["training"]["seed"])
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    logger.info(f"Device: {device}")
