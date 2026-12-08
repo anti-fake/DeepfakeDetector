@@ -5,3 +5,8 @@ paths:
   val_real_dir: "/path/to/dataset/val/real"
   val_fake_dir: "/path/to/dataset/val/generated"
   output_dir: "/path/to/training_runs"
+
+clip:
+  model_name: "ViT-L-14"
+  pretrained: "openai"
+  feature_dim: 768
