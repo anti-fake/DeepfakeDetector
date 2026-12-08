@@ -32,3 +32,17 @@ training:
   delta_consistency_scale: 0.5
   hsic_scale: 0.1
   hsic_kernel: "linear"
+
+prompts:
+  real:
+    - "a real photograph"
+    - "a genuine photograph taken with a camera"
+    - "an authentic unaltered photograph"
+    - "a natural photograph of the real world"
+    - "a photo captured by a camera sensor"
+  fake:
+    - "an AI-generated image"
+    - "a fake image created by artificial intelligence"
+    - "a synthetic image produced by a generative model"
+    - "a computer-generated artificial image"
+    - "an image synthesized by a neural network"
