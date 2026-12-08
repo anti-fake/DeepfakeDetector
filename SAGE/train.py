@@ -238,3 +238,23 @@ def main():
     set_seed(cfg["training"]["seed"])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     logger.info(f"Device: {device}")
+
+    logger.info("=== Building DecomposeModel (SoftTriple) ===")
+    model = DecomposeModel(
+        clip_model_name=cfg["clip"]["model_name"],
+        clip_pretrained=cfg["clip"]["pretrained"],
+        feature_dim=cfg["clip"]["feature_dim"],
+        bottleneck_dim=cfg["model"].get("bottleneck_dim", 256),
+        mlp_hidden_dims=cfg["model"]["mlp_hidden_dims"],
+        dropout=cfg["model"]["dropout"],
+        K=cfg["model"].get("K", 2),
+        softtriple_scale=cfg["model"].get("softtriple_scale", 20.0),
+        softtriple_margin=cfg["model"].get("softtriple_margin", 0.1),
+        softtriple_gamma=cfg["model"].get("softtriple_gamma", 0.1),
+        real_prompts=cfg["prompts"]["real"],
+        fake_prompts=cfg["prompts"]["fake"],
+    ).to(device)
+
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    total_params = sum(p.numel() for p in model.parameters())
+    logger.info(f"  Trainable: {trainable_params:,} / Total: {total_params:,}")
