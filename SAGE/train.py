@@ -338,3 +338,47 @@ def main():
         optimizer, cfg["training"]["warmup_epochs"],
         cfg["training"]["epochs"], len(train_loader),
     )
+
+    val_metric_name = "auc"
+    best_score = 0.0
+    history = []
+    logger.info(f"  Best-checkpoint criterion: val {val_metric_name}")
+
+    logger.info("\n=== Training (SoftTriple + Consistency) ===")
+    for epoch in range(1, cfg["training"]["epochs"] + 1):
+        t0 = time.time()
+        train_losses, train_metrics = train_one_epoch(
+            model, train_loader, criterion, optimizer, scheduler,
+            device, epoch=epoch, total_epochs=cfg["training"]["epochs"],
+        )
+        val_losses, val_metrics = evaluate(model, val_loader, device)
+        elapsed = time.time() - t0
+
+        logger.info(f"\nEpoch {epoch}/{cfg['training']['epochs']} ({elapsed:.1f}s)")
+        logger.info(
+            f"  Train loss: {train_losses['total']:.4f} "
+            f"(ce_p={train_losses['ce_paired']:.4f}, ce_x={train_losses['ce_proxy']:.4f}, "
+            f"img={train_losses['img_consist']:.4f}, delta={train_losses['delta_consist']:.4f}, "
+            f"hsic={train_losses['hsic']:.4f})"
+        )
+        logger.info(f"  Train  Acc: {train_metrics['accuracy']:.4f} | "
+                     f"R-Acc: {train_metrics['real_accuracy']:.4f} | F-Acc: {train_metrics['fake_accuracy']:.4f} | "
+                     f"BalAcc: {train_metrics['balanced_accuracy']:.4f} | "
+                     f"AUC: {train_metrics['auc']:.4f} | AP: {train_metrics['ap']:.4f}")
+        logger.info(f"  Val   loss: {val_losses['total']:.4f}")
+        logger.info(f"  Val    Acc: {val_metrics['accuracy']:.4f} | "
+                     f"R-Acc: {val_metrics['real_accuracy']:.4f} | F-Acc: {val_metrics['fake_accuracy']:.4f} | "
+                     f"BalAcc: {val_metrics['balanced_accuracy']:.4f} | "
+                     f"AUC: {val_metrics['auc']:.4f} | AP: {val_metrics['ap']:.4f}")
+
+        proxy_norm = model.text_proxy.norm().item()
+        logger.info(f"  proxy_norm: {proxy_norm:.4f}")
+
+        epoch_record = {
+            "epoch": epoch,
+            "lr": optimizer.param_groups[0]["lr"],
+            "train": {**train_losses, **train_metrics},
+            "val": {**val_losses, **val_metrics},
+            "proxy_norm": proxy_norm,
+        }
+        history.append(epoch_record)
