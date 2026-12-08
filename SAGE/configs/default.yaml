@@ -46,3 +46,21 @@ prompts:
     - "a synthetic image produced by a generative model"
     - "a computer-generated artificial image"
     - "an image synthesized by a neural network"
+
+augmentation:
+  blur_prob: 0.5
+  blur_sig: [0.0, 3.0]
+  jpeg_prob: 0.5
+  jpeg_qual: [30, 100]
+  jpeg_method: "pil,cv2"
+  webp_prob: 0.0
+  webp_qual: [30, 100]
+  resize_prob: 0.2
+  resize_size: 256
+  resize_ratio: 0.75
+  jitter_prob: 0.8
+  grayscale_prob: 0.2
+  cutout_prob: 0.2
+  noise_prob: 0.2
+  rot90_prob: 1.0
+  flip_prob: 0.5
