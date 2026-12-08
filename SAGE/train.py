@@ -258,3 +258,28 @@ def main():
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total_params = sum(p.numel() for p in model.parameters())
     logger.info(f"  Trainable: {trainable_params:,} / Total: {total_params:,}")
+
+    aug_cfg = cfg.get("augmentation", {})
+    if aug_cfg:
+        train_aug = ForensicAugmentation(
+            blur_prob=aug_cfg.get("blur_prob", 0.5),
+            blur_sig=tuple(aug_cfg.get("blur_sig", [0.0, 3.0])),
+            jpeg_prob=aug_cfg.get("jpeg_prob", 0.5),
+            jpeg_qual=tuple(aug_cfg.get("jpeg_qual", [30, 100])),
+            jpeg_method=aug_cfg.get("jpeg_method", "pil,cv2"),
+            webp_prob=aug_cfg.get("webp_prob", 0.0),
+            webp_qual=tuple(aug_cfg.get("webp_qual", [30, 100])),
+            resize_prob=aug_cfg.get("resize_prob", 0.2),
+            resize_size=aug_cfg.get("resize_size", 256),
+            resize_ratio=aug_cfg.get("resize_ratio", 0.75),
+            jitter_prob=aug_cfg.get("jitter_prob", 0.8),
+            grayscale_prob=aug_cfg.get("grayscale_prob", 0.2),
+            cutout_prob=aug_cfg.get("cutout_prob", 0.2),
+            noise_prob=aug_cfg.get("noise_prob", 0.2),
+            rot90_prob=aug_cfg.get("rot90_prob", 1.0),
+            flip_prob=aug_cfg.get("flip_prob", 0.5),
+        )
+        logger.info(f"  Augmentation: {train_aug}")
+    else:
+        train_aug = None
+        logger.info("  Augmentation: disabled")
