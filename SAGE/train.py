@@ -320,3 +320,21 @@ def main():
     )
 
     logger.info(f"  Train: {len(train_dataset)}, Val: {len(val_dataset)}")
+
+    criterion = SoftTripleCombinedLoss(
+        img_consistency_scale=cfg["training"].get("img_consistency_scale", 1.0),
+        delta_consistency_scale=cfg["training"].get("delta_consistency_scale", 0.5),
+        hsic_scale=cfg["training"].get("hsic_scale", 0.0),
+        hsic_kernel=cfg["training"].get("hsic_kernel", "linear"),
+    )
+
+    optimizer = torch.optim.AdamW(
+        filter(lambda p: p.requires_grad, model.parameters()),
+        lr=cfg["training"]["lr"],
+        weight_decay=cfg["training"]["weight_decay"],
+    )
+
+    scheduler = get_lr_scheduler(
+        optimizer, cfg["training"]["warmup_epochs"],
+        cfg["training"]["epochs"], len(train_loader),
+    )
