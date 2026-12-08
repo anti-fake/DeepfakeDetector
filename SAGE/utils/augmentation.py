@@ -77,3 +77,20 @@ def random_cutout(img: Image.Image, max_holes=1, max_h=48, max_w=48, fill=128) -
         x = random.randint(0, max(0, w - cw))
         arr[y:y + ch, x:x + cw] = fill
     return Image.fromarray(arr)
+
+
+def random_resize(img: Image.Image, size=256, ratio=0.75,
+                  interp_methods=None) -> Image.Image:
+    from torchvision.transforms import RandomResizedCrop
+    if interp_methods is None:
+        interp_methods = [Image.BILINEAR, Image.BICUBIC, Image.LANCZOS]
+    interp = random.choice(interp_methods)
+    return RandomResizedCrop(
+        size=size, scale=(0.08, 1.0),
+        ratio=(ratio, 1.0 / ratio), interpolation=interp
+    )(img)
+
+
+def random_rotation_90(img: Image.Image) -> Image.Image:
+    angle = random.choice([0, 90, 180, 270])
+    return img.rotate(angle, expand=True)
