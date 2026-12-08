@@ -186,3 +186,25 @@ def evaluate(model, dataloader, device):
     metrics = compute_metrics(np.array(all_labels), np.array(all_probs))
     avg_loss = total_loss / max(step, 1)
     return {"total": avg_loss}, metrics
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Train SAGE.", allow_abbrev=False)
+    default_config = Path(__file__).resolve().parent / "configs" / "default.yaml"
+    parser.add_argument("--config", default=str(default_config), metavar="FILE",
+                        help="Path to the training YAML configuration.")
+    args = parser.parse_args()
+    with open(args.config) as f:
+        cfg = yaml.safe_load(f)
+
+    paths = cfg.get("paths", {})
+    for name in ("metadata", "real_dir", "fake_dir", "val_real_dir", "val_fake_dir", "output_dir"):
+        value = paths.get(name)
+        if not isinstance(value, str) or not value.strip() or value.startswith("/path/to/"):
+            parser.error(f"Set paths.{name} in {args.config}.")
+        path = Path(value).expanduser()
+        if name == "metadata" and not path.is_file():
+            parser.error(f"Training metadata file does not exist: {path}")
+        if name not in {"metadata", "output_dir"} and not path.is_dir():
+            parser.error(f"Image directory does not exist: {path}")
+        paths[name] = str(path)
