@@ -94,3 +94,90 @@ def random_resize(img: Image.Image, size=256, ratio=0.75,
 def random_rotation_90(img: Image.Image) -> Image.Image:
     angle = random.choice([0, 90, 180, 270])
     return img.rotate(angle, expand=True)
+
+
+class ForensicAugmentation:
+
+    def __init__(
+        self,
+        blur_prob: float = 0.5,
+        blur_sig: tuple = (0.0, 3.0),
+        jpeg_prob: float = 0.5,
+        jpeg_qual: tuple = (30, 100),
+        jpeg_method: str = "pil,cv2",
+        webp_prob: float = 0.0,
+        webp_qual: tuple = (30, 100),
+        resize_prob: float = 0.2,
+        resize_size: int = 256,
+        resize_ratio: float = 0.75,
+        jitter_prob: float = 0.8,
+        grayscale_prob: float = 0.2,
+        cutout_prob: float = 0.2,
+        noise_prob: float = 0.2,
+        rot90_prob: float = 1.0,
+        flip_prob: float = 0.5,
+    ):
+        self.blur_prob = blur_prob
+        self.blur_sig = blur_sig
+        self.jpeg_prob = jpeg_prob
+        self.jpeg_qual = jpeg_qual
+        self.jpeg_methods = [m.strip() for m in jpeg_method.split(",")]
+        self.webp_prob = webp_prob
+        self.webp_qual = webp_qual
+        self.resize_prob = resize_prob
+        self.resize_size = resize_size
+        self.resize_ratio = resize_ratio
+        self.jitter_prob = jitter_prob
+        self.grayscale_prob = grayscale_prob
+        self.cutout_prob = cutout_prob
+        self.noise_prob = noise_prob
+        self.rot90_prob = rot90_prob
+        self.flip_prob = flip_prob
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        if random.random() < self.resize_prob:
+            img = random_resize(img, self.resize_size, self.resize_ratio)
+
+        if random.random() < self.jitter_prob:
+            img = color_jitter(img)
+
+        if random.random() < self.grayscale_prob:
+            img = random_grayscale(img)
+
+        if random.random() < self.cutout_prob:
+            img = random_cutout(img)
+
+        if random.random() < self.noise_prob:
+            img = gaussian_noise(img)
+
+        if random.random() < self.blur_prob:
+            img = gaussian_blur(img, self.blur_sig)
+
+        if random.random() < self.jpeg_prob:
+            method = random.choice(self.jpeg_methods)
+            img = jpeg_compress(img, self.jpeg_qual, method)
+
+        if random.random() < self.webp_prob:
+            img = webp_compress(img, self.webp_qual)
+
+        if random.random() < self.rot90_prob:
+            img = random_rotation_90(img)
+
+        if random.random() < self.flip_prob:
+            img = img.transpose(Image.FLIP_LEFT_RIGHT)
+
+        return img
+
+    def __repr__(self):
+        params = [
+            f"blur={self.blur_prob}(sig={self.blur_sig})",
+            f"jpeg={self.jpeg_prob}(q={self.jpeg_qual})",
+            f"resize={self.resize_prob}",
+            f"jitter={self.jitter_prob}",
+            f"grayscale={self.grayscale_prob}",
+            f"cutout={self.cutout_prob}",
+            f"noise={self.noise_prob}",
+            f"rot90={self.rot90_prob}",
+            f"flip={self.flip_prob}",
+        ]
+        return f"ForensicAugmentation({', '.join(params)})"
