@@ -55,3 +55,13 @@ def gaussian_noise(img: Image.Image, var_range=(10.0, 50.0)) -> Image.Image:
     noise = np.random.normal(0, var ** 0.5, arr.shape)
     arr = np.clip(arr + noise, 0, 255).astype(np.uint8)
     return Image.fromarray(arr)
+
+
+def color_jitter(img: Image.Image,
+                 brightness=0.4, contrast=0.4, saturation=0.4, hue=0.1) -> Image.Image:
+    from torchvision.transforms import ColorJitter as _CJ
+    return _CJ(brightness, contrast, saturation, hue)(img)
+
+
+def random_grayscale(img: Image.Image) -> Image.Image:
+    return img.convert("L").convert("RGB")
