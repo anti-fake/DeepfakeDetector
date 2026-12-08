@@ -84,3 +84,9 @@ def collate_training_batch(batch):
         "labels": labels,
         "n_captions": n_captions,
     }
+
+
+def collate_validation_batch(batch):
+    images = torch.stack([b["image"] for b in batch])
+    labels = torch.tensor([b["label"] for b in batch], dtype=torch.long)
+    return {"images": images, "labels": labels}
