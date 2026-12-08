@@ -51,3 +51,11 @@ paths:
 Each record needs at least one caption. On each visit to a training image, the loader randomly selects one of its first five captions. A missing file is skipped independently in each directory.
 
 **Validation.** Put held-out real images in `val_real_dir` and held-out images produced by the same generation method in `val_fake_dir`. Validation uses the folder labels and requires only images. The loader searches both folders recursively and stops before training if any validation file is byte-identical to a training image, even under a different filename.
+
+## Train
+
+After filling in the paths, launch training from the SAGE directory.
+
+```bash
+python train.py
+```
