@@ -32,3 +32,20 @@ paths:
   val_fake_dir: "/path/to/dataset/val/generated"
   output_dir: "/path/to/training_runs"
 ```
+
+**Training.** Supply a JSON array with one record per real/generated pair. Save both images under the same relative filename in their respective directories. For the example below, the loader looks for `000042.jpg` in both `real_dir` and `fake_dir`. It assigns label `0` to the real image and `1` to the generated image.
+
+```json
+[
+  {
+    "image_id": 42,
+    "file_name": "000042.jpg",
+    "captions": [
+      "A bicycle leans against a brick wall.",
+      "A parked bicycle beside a building."
+    ]
+  }
+]
+```
+
+Each record needs at least one caption. On each visit to a training image, the loader randomly selects one of its first five captions. A missing file is skipped independently in each directory.
