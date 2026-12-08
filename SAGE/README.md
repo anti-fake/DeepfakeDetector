@@ -59,3 +59,10 @@ After filling in the paths, launch training from the SAGE directory.
 ```bash
 python train.py
 ```
+
+To use a separate configuration, copy the default YAML, edit the copy, and select it with `--config`.
+
+```bash
+cp configs/default.yaml configs/local.yaml
+python train.py --config configs/local.yaml
+```
