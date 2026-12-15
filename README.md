@@ -32,6 +32,11 @@
 - **Conference**: NeurIPS 2026
 - **Code**: [StaR/](StaR/)
 
+### **SAGE**
+- **Paper**: [SAGE: Semantic-Anchor-Guided Embedding for Generalized AI-Generated Image Detection](https://neurips.cc/virtual/2026/loc/sydney/poster/149194)
+- **Conference**: NeurIPS 2026
+- **Code**: [SAGE](SAGE/)
+
 ## Table of Contents
 - [Highlights](#highlights)
 - [Repository Structure](#repository-structure)
